@@ -101,6 +101,9 @@ h1 { font-family: Georgia,'Times New Roman',serif; margin-bottom: 27px; line-hei
 .battle-britain { background-image: linear-gradient(0deg, rgba(0,0,0,.35),transparent),url("../images/britanya.jpg"); }
 .battle-midway { background-image: linear-gradient(0deg, rgba(0,0,0,.35),transparent),url("../images/midway.jpg"); }
 .battle-alamein { background-image: linear-gradient(0deg, rgba(0,0,0,.35),transparent),url("../images/elalamein.jpg"); }
+.battle-paris { background-image: linear-gradient(0deg, rgba(0,0,0,.35),transparent),url("../images/paris.jpg"); }
+.battle-barbarossa { background-image: linear-gradient(0deg, rgba(0,0,0,.35),transparent),url("../images/barbarossa.jpg"); }
+.battle-ardennes { background-image: linear-gradient(0deg, rgba(0,0,0,.35),transparent),url("../images/ardennes.jpg"); }
 .image-count { position: absolute; left: 17px; bottom: 17px; padding: 8px 10px; font-weight: bold; background: rgba(16,20,22,.8); font-size: 10px; color: #e7e4db; letter-spacing: 1px; }
 .battle-info { padding: 28px 25px 29px; }
 .battle-meta { display: flex; justify-content: space-between; gap: 7px; font-size: 9px; letter-spacing: 1px; font-weight: 700; color: var(--gold); margin-bottom: 22px; }
@@ -238,7 +241,7 @@ h1 { font-family: Georgia,'Times New Roman',serif; margin-bottom: 27px; line-hei
 .lang-menu summary:hover, .lang-menu[open] summary { border-color: var(--gold); color: var(--text); }
 
 /* Dünya ikonu: SVG çizgileri altın rengi */
-.globe { width: 20px; height: 20px; fill: none; stroke: var(--gold); stroke-width: 1.4; }
+.globe { width: 20px; height: 20px; color: var(--gold); }
 .globe-meridian { transform-box: fill-box; transform-origin: center; }
 .lang-menu summary:hover .globe { transform: rotate(-12deg); transition: transform .3s; }
 
@@ -273,6 +276,101 @@ h1 { font-family: Georgia,'Times New Roman',serif; margin-bottom: 27px; line-hei
 /* Hareket istemeyen kullanıcılar için (işletim sistemi ayarı) animasyonları kapat */
 @media (prefers-reduced-motion: reduce) {
   .lang-menu[open] .globe, .lang-menu[open] .globe-meridian, .lang-list { animation: none; }
+}
+
+/* ---------------------------------------------------------------
+   İnteraktif savaş haritası (Cepheler sayfası) — JavaScript yok.
+   Arka planda statik bir harita görseli (images/harita-avrupa.svg) var.
+   Her nokta bir <a> linkidir ve position: absolute ile yüzdelik
+   koordinatlara (left / top) yerleştirilmiştir; böylece harita
+   büyüyüp küçülse de noktalar doğru yerde kalır.
+   --------------------------------------------------------------- */
+.war-map { margin: 0 0 56px; }
+.war-map-canvas { position: relative; border: 1px solid var(--border); background: #13171a; }
+.war-map-base { display: block; width: 100%; height: auto; }
+
+/* Ülke ve deniz isimleri */
+.map-label { position: absolute; transform: translate(-50%, -50%); pointer-events: none; white-space: nowrap; color: #b9bbb4; font-size: 10px; font-weight: 700; letter-spacing: 2px; text-shadow: 0 1px 3px #000, 0 0 6px #000a; }
+.map-label.sea { color: #5d686b; text-shadow: none; font: italic 14px Georgia, 'Times New Roman', serif; letter-spacing: .5px; }
+
+/* Almanya ve Sovyetler Birliği amblemleri: ülke isminin hemen üstüne oturur */
+.map-emblem { position: absolute; width: auto; height: 30px; transform: translate(-50%, calc(-100% - 10px)); pointer-events: none; filter: drop-shadow(0 1px 3px #000c); }
+
+/* Pasifik ek paneli (sağ alt köşe) */
+.map-inset { position: absolute; border: 1px solid #3b4549; background: #13171a; box-shadow: 0 10px 30px #0008; }
+.map-inset img { display: block; width: 100%; height: auto; }
+.map-inset-title { position: absolute; top: 8px; left: 10px; color: var(--gold); font-size: 9px; font-weight: 700; letter-spacing: 2px; }
+.map-inset .map-label { font-size: 9px; }
+.map-inset .map-label.sea { font-size: 12px; }
+
+/* Lejant: ana aktörlerin renkleri (harita görselindeki renklerle aynı) */
+.sw-de { background: #4c5154; }
+.sw-su { background: #5c1e22; }
+.sw-pl { background: #8a6370; }
+.sw-uk { background: #7a3f49; }
+.sw-fr { background: #55728a; }
+.sw-it { background: #46623f; }
+
+/* Harita noktası: renkli daire + içinde tarih sırası numarası */
+.map-pin { --pin: var(--gold); position: absolute; z-index: 2; width: 26px; height: 26px; margin: -13px 0 0 -13px; display: grid; place-items: center; border: 2px solid var(--pin); border-radius: 50%; background: #111417; color: var(--pin); font-size: 11px; font-weight: 700; box-shadow: 0 2px 8px #000a; transition: box-shadow .2s, background .2s, color .2s; }
+/* Nabız gibi atan halka: noktaların tıklanabilir olduğunu belli eder */
+.map-pin::before { content: ""; position: absolute; inset: -2px; border: 2px solid var(--pin); border-radius: 50%; animation: pin-pulse 2.6s ease-out infinite; }
+@keyframes pin-pulse {
+  0%   { transform: scale(1); opacity: .8; }
+  70%  { transform: scale(2.2); opacity: 0; }
+  100% { transform: scale(2.2); opacity: 0; }
+}
+.map-pin:hover, .map-pin:focus-visible { z-index: 5; outline: none; background: var(--pin); color: #111417; }
+
+/* Bilgi kutusu: normalde görünmez, nokta üzerine gelince (hover) açılır */
+.pin-tip { position: absolute; bottom: calc(100% + 12px); left: 50%; transform: translate(-50%, 6px); padding: 9px 13px; border: 1px solid var(--pin); background: #111417; white-space: nowrap; text-align: left; opacity: 0; pointer-events: none; transition: opacity .2s, transform .2s; }
+.pin-tip strong { display: block; color: var(--text); font: normal 16px Georgia, 'Times New Roman', serif; }
+.pin-tip small { display: block; margin-top: 4px; color: var(--pin); font-size: 10px; font-weight: 700; letter-spacing: 1.3px; }
+.map-pin:hover .pin-tip, .map-pin:focus-visible .pin-tip { opacity: 1; transform: translate(-50%, 0); }
+
+/* Lejant: bölge renkleri ve açıklama */
+.war-map-legend { display: flex; flex-wrap: wrap; justify-content: space-between; align-items: center; gap: 14px 30px; margin-top: 18px; }
+.war-map-legend ul { display: flex; flex-wrap: wrap; gap: 10px 24px; margin: 0; padding: 0; list-style: none; }
+.war-map-legend li { display: flex; align-items: center; gap: 9px; color: #c9c8c1; font-size: 11px; font-weight: 700; letter-spacing: 1.3px; text-transform: uppercase; }
+.legend-swatch { width: 18px; height: 12px; border: 1px solid #ffffff22; }
+.map-section { background: var(--bg-raised); }
+.map-index-row { margin-top: 90px; }
+.map-index strong small { display: block; margin-top: 6px; color: var(--gold); font: 700 10px Arial, sans-serif; letter-spacing: 1.3px; }
+.war-map-legend p { margin: 0; max-width: 520px; color: #8f948f; font-size: 13px; line-height: 1.6; }
+.map-mobile-hint { display: none; }
+
+/* HARİTA KONUMLARI (otomatik): her sınıf bir noktayı yüzdelik koordinata yerleştirir */
+.map-inset { left: 67.60%; top: 69.69%; width: 30.40%; }
+.lbl-uk { left: 26.49%; top: 28.17%; }
+.lbl-fr { left: 28.23%; top: 47.42%; }
+.lbl-de { left: 38.88%; top: 43.91%; }
+.lbl-su { left: 63.09%; top: 24.25%; }
+.lbl-it { left: 39.64%; top: 60.84%; }
+.lbl-tr { left: 67.44%; top: 65.97%; }
+.lbl-eg { left: 63.66%; top: 96.22%; }
+.lbl-ly { left: 47.01%; top: 95.52%; }
+.lbl-es { left: 18.64%; top: 60.72%; }
+.lbl-pl { left: 47.80%; top: 37.94%; }
+.lbl-med { left: 46.95%; top: 81.61%; }
+.lbl-atl { left: 16.43%; top: 46.55%; }
+.lbl-jp { left: 16.88%; top: 34.24%; }
+.lbl-hi { left: 91.88%; top: 64.52%; }
+.lbl-pac { left: 59.31%; top: 69.86%; }
+.emb-de { left: 38.88%; top: 43.91%; }
+.emb-su { left: 63.09%; top: 24.25%; }
+.at-paris { left: 29.37%; top: 41.83%; }
+.at-britanya { left: 27.76%; top: 34.27%; }
+.at-barbarossa { left: 52.05%; top: 35.81%; }
+.at-midway { left: 88.33%; top: 86.49%; }
+.at-elalamein { left: 62.38%; top: 89.88%; }
+.at-stalingrad { left: 74.57%; top: 37.22%; }
+.at-normandiya { left: 26.16%; top: 39.34%; }
+.at-ardennes { left: 33.27%; top: 39.95%; }
+.at-berlin { left: 41.62%; top: 34.84%; }
+/* HARİTA KONUMLARI SONU */
+
+@media (prefers-reduced-motion: reduce) {
+  .map-pin::before { animation: none; opacity: 0; }
 }
 
 /* Tablet and phone */
@@ -343,6 +441,10 @@ h1 { font-family: Georgia,'Times New Roman',serif; margin-bottom: 27px; line-hei
   .detail-layout { grid-template-columns: 1fr; gap: 50px; }
   .detail-facts { position: static; order: -1; }
   .detail-part h2 { font-size: 27px; }
+  /* Telefonda harita küçülmesin: sabit genişlik, yana kaydırılabilir */
+  .war-map-scroll { overflow-x: auto; margin-inline: -20px; padding: 70px 20px 4px; margin-top: -70px; }
+  .war-map-canvas { min-width: 760px; }
+  .map-mobile-hint { display: inline; }
 }
 @media (max-width: 420px) {
   .brand-mark { width: 35px; height: 35px; }
