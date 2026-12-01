@@ -296,6 +296,44 @@ h1 { font-family: Georgia,'Times New Roman',serif; margin-bottom: 27px; line-hei
 /* Almanya ve Sovyetler Birliği amblemleri: ülke isminin hemen üstüne oturur */
 .map-emblem { position: absolute; width: auto; height: 30px; transform: translate(-50%, calc(-100% - 10px)); pointer-events: none; filter: drop-shadow(0 1px 3px #000c); }
 
+/* Dönem haritaları: temel haritanın üstünde görünmez durur, noktaya gelince belirir */
+.map-era { position: absolute; inset: 0; z-index: 1; width: 100%; height: 100%; opacity: 0; pointer-events: none; transition: opacity .35s ease; }
+.map-label, .map-emblem, .map-inset { z-index: 2; }
+.map-date { position: relative; z-index: 2; white-space: nowrap; padding: 7px 11px; border: 1px solid var(--gold); background: #111417; color: var(--gold); font-size: 11px; font-weight: 700; letter-spacing: 2px; transition: opacity .35s ease; }
+.map-date[class*="era-"] { z-index: 3; opacity: 0; }
+/* İki aşamalı muharebelerde başlangıç tarihi, bitiş haritası gelince kaybolur */
+@keyframes date-out { to { opacity: 0; } }
+/* Sol üst çubuk: tarih kutuları üst üste (grid'in aynı hücresi) + "Savaş sonrası" sekmesi */
+.map-topbar { position: absolute; inset: 0; display: flex; align-items: flex-start; gap: 8px; padding: 14px; pointer-events: none; }
+.map-dates { display: grid; }
+.map-dates > .map-date { grid-area: 1 / 1; }
+.map-date-post { z-index: 3; opacity: 0; }
+/* Sekme: <details>/<summary> ile açılıp kapanır (dil menüsündeki gibi, JavaScript yok) */
+.map-postwar { pointer-events: auto; }
+.map-postwar summary { position: relative; z-index: 3; list-style: none; cursor: pointer; padding: 7px 11px; border: 1px solid var(--gold); background: rgba(17, 20, 23, .85); color: var(--gold); font-size: 11px; font-weight: 700; letter-spacing: 2px; white-space: nowrap; transition: background .2s ease, color .2s ease; }
+.map-postwar summary::-webkit-details-marker { display: none; }
+.map-postwar summary:hover, .map-postwar summary:focus-visible, .map-postwar[open] summary { background: var(--gold); color: #111417; }
+.map-postwar[open] summary::after { content: "  ✕"; }
+.map-post-img { position: absolute; inset: 0; z-index: 1; width: 100%; height: 100%; pointer-events: none; }
+/* Sekme açıkken: tarih "Temmuz 1945" olur, Almanya amblemi kalkar (:has = "içinde ... olan") */
+.war-map-canvas:has(.map-postwar[open]) .map-date-base { opacity: 0; }
+.war-map-canvas:has(.map-postwar[open]) .map-date-post { opacity: 1; }
+.war-map-canvas:has(.map-postwar[open]) .emb-de { opacity: 0; }
+.war-map-canvas:has(.map-postwar[open]) .lbl-de,
+.war-map-canvas:has(.map-postwar[open]) .map-pin { opacity: 0; pointer-events: none; }
+/* Savaş sonrası ülke isimleri: biraz daha küçük, iki satırlılar ortalı */
+/* Batı/Doğu Almanya armaları: isimler iki satır olduğu için biraz daha yukarıda */
+.map-emblem.post { height: 26px; width: auto; transform: translate(-50%, calc(-100% - 15px)); }
+.map-emblem.post-1 { height: 26px; }
+.map-label.post { font-size: 9px; letter-spacing: 1.5px; text-align: center; line-height: 1.25; }
+/* Savaş sonrası haritasının kendi küçük lejantı (sol alt köşe) */
+.map-post-legend { position: absolute; left: 14px; bottom: 14px; z-index: 3; margin: 0; padding: 10px 12px; list-style: none; display: grid; gap: 6px; background: rgba(17, 20, 23, .92); border: 1px solid var(--gold); color: var(--text, #ddd); font-size: 12px; pointer-events: none; }
+.map-post-legend li { display: flex; align-items: center; gap: 8px; }
+.sw-nato { background: #3d6b58; }
+.sw-neutral { background: #242b2e; }
+
+.sw-hatch { background: repeating-linear-gradient(45deg, #4c5154 0 4px, #2a2e30 4px 7px); }
+
 /* Pasifik ek paneli (sağ alt köşe) */
 .map-inset { position: absolute; border: 1px solid #3b4549; background: #13171a; box-shadow: 0 10px 30px #0008; }
 .map-inset img { display: block; width: 100%; height: auto; }
@@ -308,11 +346,14 @@ h1 { font-family: Georgia,'Times New Roman',serif; margin-bottom: 27px; line-hei
 .sw-su { background: #5c1e22; }
 .sw-pl { background: #8a6370; }
 .sw-uk { background: #7a3f49; }
+.sw-us { background: #5b4b80; }
 .sw-fr { background: #55728a; }
 .sw-it { background: #46623f; }
+.sw-vi { background: #7f97a6; }
+.sw-ax { background: #6b5d3f; }
 
 /* Harita noktası: renkli daire + içinde tarih sırası numarası */
-.map-pin { --pin: var(--gold); position: absolute; z-index: 2; width: 26px; height: 26px; margin: -13px 0 0 -13px; display: grid; place-items: center; border: 2px solid var(--pin); border-radius: 50%; background: #111417; color: var(--pin); font-size: 11px; font-weight: 700; box-shadow: 0 2px 8px #000a; transition: box-shadow .2s, background .2s, color .2s; }
+.map-pin { --pin: var(--gold); position: absolute; z-index: 4; width: 26px; height: 26px; margin: -13px 0 0 -13px; display: grid; place-items: center; border: 2px solid var(--pin); border-radius: 50%; background: #111417; color: var(--pin); font-size: 11px; font-weight: 700; box-shadow: 0 2px 8px #000a; transition: box-shadow .2s, background .2s, color .2s; }
 /* Nabız gibi atan halka: noktaların tıklanabilir olduğunu belli eder */
 .map-pin::before { content: ""; position: absolute; inset: -2px; border: 2px solid var(--pin); border-radius: 50%; animation: pin-pulse 2.6s ease-out infinite; }
 @keyframes pin-pulse {
@@ -320,7 +361,7 @@ h1 { font-family: Georgia,'Times New Roman',serif; margin-bottom: 27px; line-hei
   70%  { transform: scale(2.2); opacity: 0; }
   100% { transform: scale(2.2); opacity: 0; }
 }
-.map-pin:hover, .map-pin:focus-visible { z-index: 5; outline: none; background: var(--pin); color: #111417; }
+.map-pin:hover, .map-pin:focus-visible { z-index: 6; outline: none; background: var(--pin); color: #111417; }
 
 /* Bilgi kutusu: normalde görünmez, nokta üzerine gelince (hover) açılır */
 .pin-tip { position: absolute; bottom: calc(100% + 12px); left: 50%; transform: translate(-50%, 6px); padding: 9px 13px; border: 1px solid var(--pin); background: #111417; white-space: nowrap; text-align: left; opacity: 0; pointer-events: none; transition: opacity .2s, transform .2s; }
@@ -356,8 +397,31 @@ h1 { font-family: Georgia,'Times New Roman',serif; margin-bottom: 27px; line-hei
 .lbl-jp { left: 16.88%; top: 34.24%; }
 .lbl-hi { left: 91.88%; top: 64.52%; }
 .lbl-pac { left: 59.31%; top: 69.86%; }
+.emb-uk { left: 26.49%; top: 28.17%; }
+.emb-fr { left: 28.23%; top: 47.42%; }
 .emb-de { left: 38.88%; top: 43.91%; }
 .emb-su { left: 63.09%; top: 24.25%; }
+.lbl-p-wde { left: 36.81%; top: 39.42%; }
+.emb-wde { left: 36.81%; top: 39.42%; }
+.lbl-p-ede { left: 40.39%; top: 37.36%; }
+.emb-ede { left: 40.39%; top: 37.36%; }
+.lbl-p-cs { left: 45.18%; top: 43.38%; }
+.lbl-p-hu { left: 47.83%; top: 49.03%; }
+.lbl-p-ro { left: 54.06%; top: 51.62%; }
+.lbl-p-bg { left: 55.14%; top: 59.77%; }
+.lbl-p-yu { left: 46.73%; top: 56.81%; }
+.lbl-p-al { left: 48.88%; top: 64.53%; }
+.lbl-p-gr { left: 51.40%; top: 68.53%; }
+.lbl-p-at { left: 42.13%; top: 47.87%; }
+.lbl-p-ch { left: 35.19%; top: 48.86%; }
+.lbl-p-no { left: 38.98%; top: 10.62%; }
+.lbl-p-se { left: 43.89%; top: 8.55%; }
+.lbl-p-fi { left: 52.48%; top: 7.05%; }
+.lbl-p-dk { left: 38.17%; top: 25.05%; }
+.lbl-p-nl { left: 33.90%; top: 33.58%; }
+.lbl-p-be { left: 32.28%; top: 38.00%; }
+.lbl-p-pt { left: 13.57%; top: 59.27%; }
+.lbl-p-ie { left: 20.91%; top: 26.56%; }
 .at-paris { left: 29.37%; top: 41.83%; }
 .at-britanya { left: 27.76%; top: 34.27%; }
 .at-barbarossa { left: 52.05%; top: 35.81%; }
@@ -367,10 +431,42 @@ h1 { font-family: Georgia,'Times New Roman',serif; margin-bottom: 27px; line-hei
 .at-normandiya { left: 26.16%; top: 39.34%; }
 .at-ardennes { left: 33.27%; top: 39.95%; }
 .at-berlin { left: 41.62%; top: 34.84%; }
+/* Noktanın üzerine gelince (hover) o tarihin haritası ve tarihi görünür: ~ kardeş seçicisi */
+.at-paris:hover ~ .map-topbar .map-date-base, .at-paris:focus-visible ~ .map-topbar .map-date-base { opacity: 0; }
+.at-paris:hover ~ .era-1, .at-paris:focus-visible ~ .era-1, .at-paris:hover ~ .map-topbar .era-1, .at-paris:focus-visible ~ .map-topbar .era-1 { opacity: 1; }
+.at-britanya:hover ~ .map-topbar .map-date-base, .at-britanya:focus-visible ~ .map-topbar .map-date-base { opacity: 0; }
+.at-britanya:hover ~ .era-2, .at-britanya:focus-visible ~ .era-2, .at-britanya:hover ~ .map-topbar .era-2, .at-britanya:focus-visible ~ .map-topbar .era-2 { opacity: 1; }
+.at-barbarossa:hover ~ .map-topbar .map-date-base, .at-barbarossa:focus-visible ~ .map-topbar .map-date-base { opacity: 0; }
+.at-barbarossa:hover ~ .era-3a, .at-barbarossa:focus-visible ~ .era-3a, .at-barbarossa:hover ~ .map-topbar .era-3a, .at-barbarossa:focus-visible ~ .map-topbar .era-3a { opacity: 1; }
+.at-barbarossa:hover ~ .map-topbar .map-date.era-3a, .at-barbarossa:focus-visible ~ .map-topbar .map-date.era-3a { animation: date-out .35s ease 1.5s forwards; }
+.at-barbarossa:hover ~ .era-3, .at-barbarossa:focus-visible ~ .era-3, .at-barbarossa:hover ~ .map-topbar .era-3, .at-barbarossa:focus-visible ~ .map-topbar .era-3 { opacity: 1; transition-delay: 1.5s; }
+.at-midway:hover ~ .map-topbar .map-date-base, .at-midway:focus-visible ~ .map-topbar .map-date-base { opacity: 0; }
+.at-midway:hover ~ .era-4, .at-midway:focus-visible ~ .era-4, .at-midway:hover ~ .map-topbar .era-4, .at-midway:focus-visible ~ .map-topbar .era-4 { opacity: 1; }
+.at-elalamein:hover ~ .map-topbar .map-date-base, .at-elalamein:focus-visible ~ .map-topbar .map-date-base { opacity: 0; }
+.at-elalamein:hover ~ .era-5a, .at-elalamein:focus-visible ~ .era-5a, .at-elalamein:hover ~ .map-topbar .era-5a, .at-elalamein:focus-visible ~ .map-topbar .era-5a { opacity: 1; }
+.at-elalamein:hover ~ .map-topbar .map-date.era-5a, .at-elalamein:focus-visible ~ .map-topbar .map-date.era-5a { animation: date-out .35s ease 1.5s forwards; }
+.at-elalamein:hover ~ .era-5, .at-elalamein:focus-visible ~ .era-5, .at-elalamein:hover ~ .map-topbar .era-5, .at-elalamein:focus-visible ~ .map-topbar .era-5 { opacity: 1; transition-delay: 1.5s; }
+.at-stalingrad:hover ~ .map-topbar .map-date-base, .at-stalingrad:focus-visible ~ .map-topbar .map-date-base { opacity: 0; }
+.at-stalingrad:hover ~ .era-6a, .at-stalingrad:focus-visible ~ .era-6a, .at-stalingrad:hover ~ .map-topbar .era-6a, .at-stalingrad:focus-visible ~ .map-topbar .era-6a { opacity: 1; }
+.at-stalingrad:hover ~ .map-topbar .map-date.era-6a, .at-stalingrad:focus-visible ~ .map-topbar .map-date.era-6a { animation: date-out .35s ease 1.5s forwards; }
+.at-stalingrad:hover ~ .era-6, .at-stalingrad:focus-visible ~ .era-6, .at-stalingrad:hover ~ .map-topbar .era-6, .at-stalingrad:focus-visible ~ .map-topbar .era-6 { opacity: 1; transition-delay: 1.5s; }
+.at-normandiya:hover ~ .map-topbar .map-date-base, .at-normandiya:focus-visible ~ .map-topbar .map-date-base { opacity: 0; }
+.at-normandiya:hover ~ .era-7a, .at-normandiya:focus-visible ~ .era-7a, .at-normandiya:hover ~ .map-topbar .era-7a, .at-normandiya:focus-visible ~ .map-topbar .era-7a { opacity: 1; }
+.at-normandiya:hover ~ .map-topbar .map-date.era-7a, .at-normandiya:focus-visible ~ .map-topbar .map-date.era-7a { animation: date-out .35s ease 1.5s forwards; }
+.at-normandiya:hover ~ .era-7, .at-normandiya:focus-visible ~ .era-7, .at-normandiya:hover ~ .map-topbar .era-7, .at-normandiya:focus-visible ~ .map-topbar .era-7 { opacity: 1; transition-delay: 1.5s; }
+.at-ardennes:hover ~ .map-topbar .map-date-base, .at-ardennes:focus-visible ~ .map-topbar .map-date-base { opacity: 0; }
+.at-ardennes:hover ~ .era-8a, .at-ardennes:focus-visible ~ .era-8a, .at-ardennes:hover ~ .map-topbar .era-8a, .at-ardennes:focus-visible ~ .map-topbar .era-8a { opacity: 1; }
+.at-ardennes:hover ~ .map-topbar .map-date.era-8a, .at-ardennes:focus-visible ~ .map-topbar .map-date.era-8a { animation: date-out .35s ease 1.5s forwards; }
+.at-ardennes:hover ~ .era-8, .at-ardennes:focus-visible ~ .era-8, .at-ardennes:hover ~ .map-topbar .era-8, .at-ardennes:focus-visible ~ .map-topbar .era-8 { opacity: 1; transition-delay: 1.5s; }
+.at-berlin:hover ~ .map-topbar .map-date-base, .at-berlin:focus-visible ~ .map-topbar .map-date-base { opacity: 0; }
+.at-berlin:hover ~ .era-9a, .at-berlin:focus-visible ~ .era-9a, .at-berlin:hover ~ .map-topbar .era-9a, .at-berlin:focus-visible ~ .map-topbar .era-9a { opacity: 1; }
+.at-berlin:hover ~ .map-topbar .map-date.era-9a, .at-berlin:focus-visible ~ .map-topbar .map-date.era-9a { animation: date-out .35s ease 1.5s forwards; }
+.at-berlin:hover ~ .era-9, .at-berlin:focus-visible ~ .era-9, .at-berlin:hover ~ .map-topbar .era-9, .at-berlin:focus-visible ~ .map-topbar .era-9 { opacity: 1; transition-delay: 1.5s; }
 /* HARİTA KONUMLARI SONU */
 
 @media (prefers-reduced-motion: reduce) {
   .map-pin::before { animation: none; opacity: 0; }
+  .map-era, .map-date { transition: none; }
 }
 
 /* Tablet and phone */
