@@ -1,5 +1,5 @@
 /* 1939—1945 | Savaşın İzleri — yalnızca HTML + CSS
-   Sayfalar: index, cepheler, kronoloji, insani-yuz, kaynaklar */
+   Sayfalar: index, cepheler, harita, taraflar, kronoloji, insani-yuz, kaynaklar */
 :root {
   --bg: #111417;
   --bg-raised: #181c1f;
@@ -204,6 +204,33 @@ h1 { font-family: Georgia,'Times New Roman',serif; margin-bottom: 27px; line-hei
 /* Kronoloji: muharebe detay sayfasına giden küçük link */
 .timeline-link { display: inline-block; margin-top: 12px; font-size: 10px; font-weight: 700; letter-spacing: 1.3px; color: var(--gold); }
 .timeline-link:hover { color: #f0cd9e; }
+
+/* Taraflar sayfası: Wikipedia'daki gibi iki sütun, ülkeler alt alta */
+.sides-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 56px; margin-top: 64px; }
+.side-col-head { display: flex; justify-content: space-between; align-items: baseline; gap: 16px; padding-top: 18px; border-top: 3px solid var(--side-color); }
+.side-col-head h2 { margin: 0; font-family: Georgia, "Times New Roman", serif; font-weight: 400; font-size: 34px; color: var(--side-color); }
+.side-col-head span { color: var(--faint); font-size: 10px; font-weight: 700; letter-spacing: 2px; }
+.side-col-sub { margin: 8px 0 22px; color: var(--muted); font-size: 14px; }
+.side-allies { --side-color: #8fb0c8; }
+.side-axis { --side-color: #c9927a; }
+.side-list { list-style: none; margin: 0; padding: 0; border-top: 1px solid var(--border); }
+.side-list li { display: grid; grid-template-columns: 1fr auto; align-items: baseline; gap: 2px 16px; padding: 13px 0; border-bottom: 1px solid var(--border); }
+.side-name { display: inline-flex; align-items: center; gap: 12px; font-family: Georgia, "Times New Roman", serif; font-size: 18px; }
+/* Küçük bayraklar: ince çerçeve beyaz bayrakları koyu zeminden ayırır */
+.flag { width: 24px; height: 16px; flex: none; outline: 1px solid rgba(255, 255, 255, .18); }
+.side-date { color: var(--gold); font-size: 10px; font-weight: 700; letter-spacing: 1.5px; text-transform: uppercase; white-space: nowrap; }
+.side-list small { grid-column: 1 / -1; padding-left: 36px; color: var(--faint); font-size: 12px; line-height: 1.5; }
+.side-group { margin: 0 0 10px; color: var(--faint); font-size: 10px; font-weight: 700; letter-spacing: 2px; }
+.side-list + .side-group { margin-top: 34px; }
+/* Ana güçler: daha büyük isim ve bayrak */
+.side-list .is-major { padding: 18px 0; }
+.is-major .side-name { gap: 14px; font-size: 25px; }
+.is-major .flag { width: 33px; height: 22px; }
+.is-major small { padding-left: 47px; }
+.side-tags { margin: 0 0 14px; display: flex; flex-wrap: wrap; gap: 6px; }
+.side-tag { display: inline-flex; align-items: center; gap: 8px; padding: 5px 10px; border: 1px solid #a3abb0; color: #a3abb0; background: rgba(163, 171, 176, .08); font-size: 10px; font-weight: 700; letter-spacing: 1.3px; text-transform: uppercase; }
+.side-neutral-row { margin-top: 90px; padding-top: 60px; border-top: 1px solid var(--border); }
+@media (max-width: 760px) { .sides-grid { grid-template-columns: 1fr; gap: 48px; } }
 
 /* Muharebe detay sayfaları: fotoğraflı başlık alanı */
 .detail-hero { isolation: isolate; position: relative; min-height: 540px; display: flex; align-items: flex-end; overflow: hidden; background: #151a1d; }
